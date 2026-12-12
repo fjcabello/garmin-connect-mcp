@@ -72,6 +72,11 @@ export const DEFAULT_ACTIVITIES_LIMIT = 20;
 export const DEFAULT_GOALS_LIMIT = 100;
 export const DEFAULT_WORKOUTS_LIMIT = 100;
 export const DEFAULT_ACTIVITIES_BY_DATE_LIMIT = 100;
+export const DEFAULT_ACTIVITY_SUMMARY_LIMIT = 100;
+export const DEFAULT_ACTIVITY_FULL_LIMIT = 10;
+export const MAX_ACTIVITY_PAGE_LIMIT = 500;
+export const DIVING_ACTIVITY_TYPE = 'diving';
+export const DIVE_LOG_CACHE_TTL_MS = 10 * 60 * 1000;
 
 export const ACTIVITY_TYPED_SPLITS_SUBPATH = 'typedsplits';
 export const ACTIVITY_SPLIT_SUMMARIES_SUBPATH = 'split_summaries';

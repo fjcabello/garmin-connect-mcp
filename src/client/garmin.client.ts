@@ -93,7 +93,10 @@ import {
   GEAR_UNLINK_ENDPOINT,
   DAILY_STEPS_MAX_RANGE_DAYS,
   BIOMETRIC_STATS_ENDPOINT,
+  DIVING_ACTIVITY_TYPE,
+  DIVE_LOG_CACHE_TTL_MS,
 } from '../constants/garmin-endpoints';
+import { buildDiveLogNumbers, isDive, type DiveLogNumbers, type RawActivity } from '../formatters';
 
 function todayString(): string {
   return new Date().toISOString().split('T')[0]!;
@@ -101,6 +104,7 @@ function todayString(): string {
 
 export class GarminClient {
   private auth: GarminAuth;
+  private diveLogCache: { fetchedAt: number; numbers: DiveLogNumbers } | null = null;
 
   constructor(email: string, password: string, promptMfa?: () => Promise<string>) {
     this.auth = new GarminAuth(email, password, promptMfa);
@@ -182,19 +186,17 @@ export class GarminClient {
     return this.request(`${ACTIVITIES_SEARCH_ENDPOINT}?${params}`);
   }
 
-  async getActivitiesByDate(startDate: string, endDate: string, activityType?: string): Promise<unknown> {
+  private async searchAllActivities(filters: Record<string, string>): Promise<unknown[]> {
     const allActivities: unknown[] = [];
     let start = 0;
     const pageSize = DEFAULT_ACTIVITIES_BY_DATE_LIMIT;
 
     while (true) {
       const params = new URLSearchParams({
-        startDate,
-        endDate,
+        ...filters,
         start: String(start),
         limit: String(pageSize),
       });
-      if (activityType) params.set('activityType', activityType);
 
       const page = await this.request<unknown[]>(`${ACTIVITIES_SEARCH_ENDPOINT}?${params}`);
 
@@ -208,6 +210,23 @@ export class GarminClient {
     }
 
     return allActivities;
+  }
+
+  async getActivitiesByDate(startDate: string, endDate: string, activityType?: string): Promise<unknown[]> {
+    const filters: Record<string, string> = { startDate, endDate };
+    if (activityType) filters.activityType = activityType;
+    return this.searchAllActivities(filters);
+  }
+
+  async getDiveLogNumbers(): Promise<DiveLogNumbers> {
+    const now = Date.now();
+    if (this.diveLogCache && now - this.diveLogCache.fetchedAt < DIVE_LOG_CACHE_TTL_MS) {
+      return this.diveLogCache.numbers;
+    }
+    const dives = await this.searchAllActivities({ activityType: DIVING_ACTIVITY_TYPE });
+    const numbers = buildDiveLogNumbers((dives as RawActivity[]).filter(isDive));
+    this.diveLogCache = { fetchedAt: now, numbers };
+    return numbers;
   }
 
   async getLastActivity(): Promise<unknown> {

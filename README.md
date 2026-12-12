@@ -93,12 +93,12 @@ The server communicates over stdio using the [Model Context Protocol](https://mo
 ### Activities (12 tools)
 | Tool | Description |
 |------|-------------|
-| `get_activities` | List recent activities with pagination |
-| `get_activities_by_date` | Search activities within a date range |
+| `get_activities` | List recent activities with pagination. Compact summary by default (`detail: "full"` for raw Garmin objects) |
+| `get_activities_by_date` | Search activities within a date range. Compact summary with converted units by default (depth in m, duration in min, dive number as in Garmin Dive, entry/exit coordinates); `detail: "full"`, `start` and `limit` for raw data and paging |
 | `get_last_activity` | Get the most recent activity |
 | `count_activities` | Get total number of activities |
-| `get_activity` | Summary data for a specific activity |
-| `get_activity_details` | Detailed metrics: HR, pace, elevation time series |
+| `get_activity` | Summary data for a specific activity (dives get the Garmin Dive log number) |
+| `get_activity_details` | Time series keyed by metric name (`series.directDepth`, `series.sumDuration`...) with units; `format: "raw"` for the positional Garmin response |
 | `get_activity_splits` | Per-km or per-mile split data |
 | `get_activity_weather` | Weather conditions during activity |
 | `get_activity_hr_zones` | Time in each heart rate zone |
