@@ -1,4 +1,19 @@
+import {
+  detectHrSource,
+  zoneMinutesFromSeconds,
+  zoneSecondsFromEndpoint,
+  zoneSecondsFromList,
+  type HrSource,
+  type HrZoneMinutes,
+} from './dive-hr.formatter';
+
 export type RawActivity = Record<string, unknown>;
+
+export type DiveHrExtras = {
+  minHR: number | null;
+  sensors: unknown;
+  zones: unknown;
+};
 
 export type Coordinates = { lat: number; lon: number };
 
@@ -8,7 +23,11 @@ export type ActivitySummary = {
   type: string | null;
   startTimeLocal: string | null;
   durationMin: number | null;
-  averageHR?: number | null;
+  avgHR?: number | null;
+  maxHR?: number | null;
+  minHR?: number | null;
+  hrTimeInZoneMin?: HrZoneMinutes | null;
+  hrSource?: HrSource | null;
   distanceKm?: number | null;
   start?: Coordinates | null;
   diveNumber?: number | null;
@@ -40,7 +59,10 @@ export const ACTIVITY_SUMMARY_UNITS: Record<string, string> = {
   maxDepthM: 'metres',
   avgDepthM: 'metres',
   minTempC: 'degrees Celsius',
-  averageHR: 'beats per minute',
+  avgHR: 'beats per minute',
+  maxHR: 'beats per minute',
+  minHR: 'beats per minute',
+  hrTimeInZoneMin: 'minutes in each heart rate zone (z1-z5)',
   coordinates: 'WGS84 decimal degrees',
   startTimeLocal: 'local time at the activity location',
 };
@@ -132,7 +154,31 @@ function resolveDiveNumber(activity: RawActivity, logNumbers: DiveLogNumbers): n
   return (id !== null ? logNumbers.get(id) : undefined) ?? deviceDiveNumberOf(activity);
 }
 
-export function summarizeActivity(activity: RawActivity, logNumbers: DiveLogNumbers): ActivitySummary {
+export function hasHeartRate(activity: RawActivity): boolean {
+  return asNumber(activity.averageHR) !== null || asNumber(activity.maxHR) !== null;
+}
+
+export function hasListHrZones(activity: RawActivity): boolean {
+  return zoneSecondsFromList(activity).some((value) => value !== null);
+}
+
+function diveHrFields(activity: RawActivity, extras: DiveHrExtras | undefined): Partial<ActivitySummary> {
+  const withHeartRate = hasHeartRate(activity);
+  const zoneSeconds = hasListHrZones(activity) ? zoneSecondsFromList(activity) : zoneSecondsFromEndpoint(extras?.zones);
+  return {
+    avgHR: asNumber(activity.averageHR),
+    maxHR: asNumber(activity.maxHR),
+    minHR: withHeartRate ? (extras?.minHR ?? null) : null,
+    hrTimeInZoneMin: withHeartRate ? zoneMinutesFromSeconds(zoneSeconds) : null,
+    hrSource: withHeartRate && extras ? detectHrSource(true, extras.sensors) : null,
+  };
+}
+
+export function summarizeActivity(
+  activity: RawActivity,
+  logNumbers: DiveLogNumbers,
+  hrExtras: Map<number, DiveHrExtras> = new Map(),
+): ActivitySummary {
   const durationSeconds = asNumber(activity.duration);
   const summary: ActivitySummary = {
     activityId: asNumber(activity.activityId)!,
@@ -145,7 +191,7 @@ export function summarizeActivity(activity: RawActivity, logNumbers: DiveLogNumb
   if (!isDive(activity)) {
     const distanceMeters = asNumber(activity.distance);
     summary.distanceKm = distanceMeters === null ? null : round(distanceMeters / 1000, 2);
-    summary.averageHR = asNumber(activity.averageHR);
+    summary.avgHR = asNumber(activity.averageHR);
     summary.start = coordinates(activity.startLatitude, activity.startLongitude);
     return summary;
   }
@@ -164,6 +210,7 @@ export function summarizeActivity(activity: RawActivity, logNumbers: DiveLogNumb
   summary.entry = coordinates(activity.startLatitude, activity.startLongitude);
   summary.exit = coordinates(activity.endLatitude, activity.endLongitude);
   summary.locationName = asString(activity.locationName);
+  Object.assign(summary, diveHrFields(activity, hrExtras.get(summary.activityId)));
   return summary;
 }
 

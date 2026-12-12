@@ -34,6 +34,7 @@ const OAUTH2_TOKEN_FILE = 'oauth2_token.json';
 const PROFILE_FILE = 'profile.json';
 
 const MAX_REQUEST_RETRIES = 3;
+const REQUEST_TIMEOUT_MS = 30000;
 const TOKEN_EXPIRY_BUFFER_SECONDS = 60;
 
 type OAuth1Token = {
@@ -133,6 +134,7 @@ export class GarminAuth {
           method,
           headers: reqHeaders,
           data: options?.body,
+          timeout: REQUEST_TIMEOUT_MS,
         });
         return response.data;
       } catch (error: unknown) {

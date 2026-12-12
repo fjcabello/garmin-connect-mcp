@@ -12,18 +12,23 @@ import {
   DEFAULT_ACTIVITIES_LIMIT,
   DEFAULT_ACTIVITY_FULL_LIMIT,
   DEFAULT_ACTIVITY_SUMMARY_LIMIT,
+  DIVE_HR_FETCH_CONCURRENCY,
 } from '../constants/garmin-endpoints';
 import {
   ACTIVITY_FULL_UNITS,
   ACTIVITY_SUMMARY_UNITS,
+  hasHeartRate,
+  hasListHrZones,
   isDive,
   nameActivityDetailSeries,
   paginate,
   summarizeActivity,
   withDiveLogNumber,
+  type DiveHrExtras,
   type DiveLogNumbers,
   type RawActivity,
 } from '../formatters';
+import { mapWithConcurrency } from '../utils';
 
 const DIVE_NUMBER_NOTE =
   'diveNumber is the position of the dive in chronological order among all dives in the account, which is the number Garmin Dive shows. ' +
@@ -32,8 +37,11 @@ const DIVE_NUMBER_NOTE =
 const ACTIVITY_SUMMARY_NOTE =
   'Default detail=summary returns per activity: activityId, name, type, startTimeLocal, durationMin (minutes). ' +
   'Dives add diveNumber, deviceDiveNumber, maxDepthM and avgDepthM (metres), minTempC (Celsius), gas (Air, EAN32, Tx 18/45), ' +
-  'entry and exit coordinates ({lat, lon} or null when Garmin has no GPS fix) and locationName. ' +
-  'Other activities add distanceKm, averageHR and start coordinates. ' +
+  'entry and exit coordinates ({lat, lon} or null when Garmin has no GPS fix), locationName, ' +
+  'avgHR, maxHR and minHR (beats per minute), hrTimeInZoneMin ({z1..z5} minutes in each heart rate zone) and hrSource ' +
+  '("strap" when Garmin lists an external heart rate sensor for the dive, "wrist" when it has heart rate and no such sensor). ' +
+  'Heart rate fields are null when the dive has no heart rate. ' +
+  'Other activities add distanceKm, avgHR and start coordinates. ' +
   'detail=full returns raw Garmin objects where maxDepth/avgDepth are centimetres (2200 = 22.0 m), duration/bottomTime are seconds and surfaceInterval is milliseconds. ' +
   DIVE_NUMBER_NOTE;
 
@@ -45,10 +53,25 @@ async function diveLogNumbersFor(client: GarminClient, activities: RawActivity[]
   return activities.some(isDive) ? client.getDiveLogNumbers() : new Map();
 }
 
-function formatActivities(activities: RawActivity[], logNumbers: DiveLogNumbers, detail: ActivityDetailLevel): unknown[] {
-  return detail === 'full'
-    ? activities.map((activity) => withDiveLogNumber(activity, logNumbers))
-    : activities.map((activity) => summarizeActivity(activity, logNumbers));
+async function diveHrExtrasFor(client: GarminClient, activities: RawActivity[]): Promise<Map<number, DiveHrExtras>> {
+  const dives = activities.filter((activity) => isDive(activity) && hasHeartRate(activity));
+  const extras = await mapWithConcurrency(dives, DIVE_HR_FETCH_CONCURRENCY, (dive) =>
+    client.getDiveHrExtras(dive.activityId as number, !hasListHrZones(dive)).catch(() => null),
+  );
+  return new Map(
+    dives.flatMap((dive, i) => (extras[i] ? [[dive.activityId as number, extras[i]!] as const] : [])),
+  );
+}
+
+async function formatActivities(
+  client: GarminClient,
+  activities: RawActivity[],
+  logNumbers: DiveLogNumbers,
+  detail: ActivityDetailLevel,
+): Promise<unknown[]> {
+  if (detail === 'full') return activities.map((activity) => withDiveLogNumber(activity, logNumbers));
+  const hrExtras = await diveHrExtrasFor(client, activities);
+  return activities.map((activity) => summarizeActivity(activity, logNumbers, hrExtras));
 }
 
 export function registerActivityTools(server: McpServer, client: GarminClient): void {
@@ -66,7 +89,7 @@ export function registerActivityTools(server: McpServer, client: GarminClient): 
       return toText(
         {
           units: level === 'full' ? ACTIVITY_FULL_UNITS : ACTIVITY_SUMMARY_UNITS,
-          activities: formatActivities(activities, logNumbers, level),
+          activities: await formatActivities(client, activities, logNumbers, level),
         },
         false,
       );
@@ -92,7 +115,7 @@ export function registerActivityTools(server: McpServer, client: GarminClient): 
         {
           ...page,
           units: level === 'full' ? ACTIVITY_FULL_UNITS : ACTIVITY_SUMMARY_UNITS,
-          activities: formatActivities(page.activities, logNumbers, level),
+          activities: await formatActivities(client, page.activities, logNumbers, level),
         },
         false,
       );

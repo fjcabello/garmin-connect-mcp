@@ -95,8 +95,21 @@ import {
   BIOMETRIC_STATS_ENDPOINT,
   DIVING_ACTIVITY_TYPE,
   DIVE_LOG_CACHE_TTL_MS,
+  DIVE_HR_CACHE_MAX_ENTRIES,
 } from '../constants/garmin-endpoints';
-import { buildDiveLogNumbers, isDive, type DiveLogNumbers, type RawActivity } from '../formatters';
+import {
+  analyzeDivePhases,
+  buildDiveLogNumbers,
+  extractDiveSamples,
+  isDive,
+  type DiveDetailsResponse,
+  type DiveHrExtras,
+  type DiveLogNumbers,
+  type DivePhases,
+  type DiveSample,
+  type RawActivity,
+} from '../formatters';
+import { BoundedCache } from '../utils';
 
 function todayString(): string {
   return new Date().toISOString().split('T')[0]!;
@@ -105,6 +118,10 @@ function todayString(): string {
 export class GarminClient {
   private auth: GarminAuth;
   private diveLogCache: { fetchedAt: number; numbers: DiveLogNumbers } | null = null;
+  private diveHrExtrasCache = new BoundedCache<number, DiveHrExtras>(DIVE_HR_CACHE_MAX_ENTRIES);
+  private divePhasesCache = new BoundedCache<number, { maxDepthM: number | null; phases: DivePhases }>(
+    DIVE_HR_CACHE_MAX_ENTRIES,
+  );
 
   constructor(email: string, password: string, promptMfa?: () => Promise<string>) {
     this.auth = new GarminAuth(email, password, promptMfa);
@@ -227,6 +244,37 @@ export class GarminClient {
     const numbers = buildDiveLogNumbers((dives as RawActivity[]).filter(isDive));
     this.diveLogCache = { fetchedAt: now, numbers };
     return numbers;
+  }
+
+  async getDiveHrExtras(activityId: number, includeZones: boolean): Promise<DiveHrExtras> {
+    const cached = this.diveHrExtrasCache.get(activityId);
+    if (cached && (!includeZones || cached.zones !== undefined)) return cached;
+
+    const activity = (await this.getActivity(activityId)) as {
+      summaryDTO?: { minHR?: unknown };
+      metadataDTO?: { sensors?: unknown };
+    };
+    const extras: DiveHrExtras = {
+      minHR: typeof activity.summaryDTO?.minHR === 'number' ? activity.summaryDTO.minHR : null,
+      sensors: activity.metadataDTO?.sensors ?? null,
+      zones: includeZones ? await this.getActivityHrZones(activityId) : undefined,
+    };
+    this.diveHrExtrasCache.set(activityId, extras);
+    return extras;
+  }
+
+  async getDiveSamples(activityId: number): Promise<DiveSample[]> {
+    const details = (await this.getActivityDetails(activityId)) as DiveDetailsResponse;
+    const samples = extractDiveSamples(details);
+    this.divePhasesCache.set(activityId, analyzeDivePhases(samples));
+    return samples;
+  }
+
+  async getDivePhases(activityId: number): Promise<{ maxDepthM: number | null; phases: DivePhases }> {
+    const cached = this.divePhasesCache.get(activityId);
+    if (cached) return cached;
+    await this.getDiveSamples(activityId);
+    return this.divePhasesCache.get(activityId)!;
   }
 
   async getLastActivity(): Promise<unknown> {

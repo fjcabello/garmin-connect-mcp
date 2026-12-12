@@ -34,6 +34,13 @@ const laNegra = dive({
   diveNumber: 118,
   endLatitude: 42.067457903176546,
   endLongitude: 3.210365055128932,
+  averageHR: 99,
+  maxHR: 114,
+  hrTimeInZone_1: 2152.484,
+  hrTimeInZone_2: 9.09,
+  hrTimeInZone_3: 0,
+  hrTimeInZone_4: 0,
+  hrTimeInZone_5: 0,
 });
 
 const ferranelles = dive({
@@ -138,6 +145,11 @@ describe('summarizeActivity', () => {
       entry: null,
       exit: { lat: 42.067458, lon: 3.210365 },
       locationName: null,
+      avgHR: 99,
+      maxHR: 114,
+      minHR: null,
+      hrTimeInZoneMin: { z1: 35.9, z2: 0.2, z3: 0, z4: 0, z5: 0 },
+      hrSource: null,
     });
   });
 
@@ -161,8 +173,58 @@ describe('summarizeActivity', () => {
       startTimeLocal: '2026-07-01 08:00:00',
       durationMin: 30,
       distanceKm: 5.23,
-      averageHR: 150,
+      avgHR: 150,
       start: { lat: 41.1, lon: 2.2 },
+    });
+  });
+});
+
+describe('summarizeActivity heart rate', () => {
+  it('adds minHR, zones from the endpoint and the source from the per-activity extras', () => {
+    const withoutListZones = dive({ activityId: 17321613830, averageHR: 85, maxHR: 134 });
+    const extras = new Map([
+      [
+        17321613830,
+        {
+          minHR: 61,
+          sensors: null,
+          zones: [
+            { zoneNumber: 1, secsInZone: 490 },
+            { zoneNumber: 2, secsInZone: 493 },
+            { zoneNumber: 3, secsInZone: 18 },
+            { zoneNumber: 4, secsInZone: 0 },
+            { zoneNumber: 5, secsInZone: 0 },
+          ],
+        },
+      ],
+    ]);
+    expect(summarizeActivity(withoutListZones, new Map(), extras)).toMatchObject({
+      avgHR: 85,
+      maxHR: 134,
+      minHR: 61,
+      hrTimeInZoneMin: { z1: 8.2, z2: 8.2, z3: 0.3, z4: 0, z5: 0 },
+      hrSource: 'wrist',
+    });
+  });
+
+  it('prefers the list zones and detects a chest strap', () => {
+    const strap = [{ manufacturer: 'GARMIN', sourceType: 'ANTPLUS', antplusDeviceType: 'HEART_RATE' }];
+    const extras = new Map([[laNegra.activityId as number, { minHR: 85, sensors: strap, zones: undefined }]]);
+    expect(summarizeActivity(laNegra, new Map(), extras)).toMatchObject({
+      minHR: 85,
+      hrTimeInZoneMin: { z1: 35.9, z2: 0.2, z3: 0, z4: 0, z5: 0 },
+      hrSource: 'strap',
+    });
+  });
+
+  it('returns null heart rate fields for dives without heart rate', () => {
+    const manual = dive({ activityId: 16835144039, minTemperature: null });
+    expect(summarizeActivity(manual, new Map())).toMatchObject({
+      avgHR: null,
+      maxHR: null,
+      minHR: null,
+      hrTimeInZoneMin: null,
+      hrSource: null,
     });
   });
 });

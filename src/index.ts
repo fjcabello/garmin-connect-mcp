@@ -5,6 +5,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { GarminClient, seedOAuth1Token } from './client';
 import {
   registerActivityTools,
+  registerDiveTools,
   registerHealthTools,
   registerTrendTools,
   registerSleepTools,
@@ -40,6 +41,7 @@ const client = new GarminClient(GARMIN_EMAIL, GARMIN_PASSWORD);
 function createRequestServer(): McpServer {
   const s = new McpServer({ name: 'garmin-connect-mcp', version: '1.0.0' });
   registerActivityTools(s, client);
+  registerDiveTools(s, client);
   registerHealthTools(s, client);
   registerTrendTools(s, client);
   registerSleepTools(s, client);
