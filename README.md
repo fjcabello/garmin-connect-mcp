@@ -94,11 +94,13 @@ The server communicates over stdio using the [Model Context Protocol](https://mo
 | Tool | Description |
 |------|-------------|
 | `get_activities` | List recent activities with pagination. Compact summary by default (`detail: "full"` for raw Garmin objects) |
-| `get_activities_by_date` | Search activities within a date range. Compact summary with converted units by default (depth in m, duration in min, dive number as in Garmin Dive, entry/exit coordinates); `detail: "full"`, `start` and `limit` for raw data and paging |
+| `get_activities_by_date` | Search activities within a date range. Compact summary with converted units by default (depth in m, duration in min, dive number as in Garmin Dive, entry/exit coordinates, heart rate and time in zones); `detail: "full"`, `start` and `limit` for raw data and paging |
 | `get_last_activity` | Get the most recent activity |
 | `count_activities` | Get total number of activities |
 | `get_activity` | Summary data for a specific activity (dives get the Garmin Dive log number) |
 | `get_activity_details` | Time series keyed by metric name (`series.directDepth`, `series.sumDuration`...) with units; `format: "raw"` for the positional Garmin response |
+| `get_dive_hr_profile` | Heart rate, depth and water temperature along a dive (named, time-aligned series, optional resampling) plus average heart rate per phase: descent, bottom, ascent, safety stop |
+| `get_dive_hr_summary` | One row per dive in a date range (columnar) with depth, duration, temperature, gas, average/max heart rate and average heart rate at the bottom |
 | `get_activity_splits` | Per-km or per-mile split data |
 | `get_activity_weather` | Weather conditions during activity |
 | `get_activity_hr_zones` | Time in each heart rate zone |

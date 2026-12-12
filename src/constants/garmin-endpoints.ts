@@ -77,6 +77,10 @@ export const DEFAULT_ACTIVITY_FULL_LIMIT = 10;
 export const MAX_ACTIVITY_PAGE_LIMIT = 500;
 export const DIVING_ACTIVITY_TYPE = 'diving';
 export const DIVE_LOG_CACHE_TTL_MS = 10 * 60 * 1000;
+export const DIVE_HR_CACHE_MAX_ENTRIES = 2000;
+export const DIVE_HR_FETCH_CONCURRENCY = 4;
+export const DEFAULT_DIVE_HR_INTERVAL_SEC = 10;
+export const MAX_DIVE_HR_INTERVAL_SEC = 600;
 
 export const ACTIVITY_TYPED_SPLITS_SUBPATH = 'typedsplits';
 export const ACTIVITY_SPLIT_SUMMARIES_SUBPATH = 'split_summaries';
