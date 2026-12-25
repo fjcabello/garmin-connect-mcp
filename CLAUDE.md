@@ -9,9 +9,12 @@ MCP server para Garmin Connect en TypeScript. 61 tools para acceso a datos de fi
 ```
 src/
   index.ts              Entry point: MCP server + stdio transport
+  setup.ts              Login interactivo (MFA) que guarda los tokens OAuth
+  probe-personal-api.ts `npm run probe`: que tools funcionan solo con la Personal API
   client/
     garmin-auth.ts       Autenticacion SSO + OAuth1/OAuth2 (basado en python-garminconnect)
-    garmin.client.ts     Cliente con metodos para cada endpoint
+    personal-api-auth.ts Autenticacion con la Personal API oficial (API key → JWT 24 h)
+    garmin.client.ts     Cliente con metodos para cada endpoint; enruta Personal API → connectapi
     index.ts             Barrel
   constants/
     garmin-endpoints.ts  URLs de la API de Garmin Connect
@@ -132,6 +135,16 @@ Flujo basado en `python-garminconnect` (cyberjunky) via `garth`:
 4. Exchange OAuth1 → OAuth2 token (Bearer)
 5. Auto-refresh OAuth2 en 401 usando OAuth1
 6. Tokens persistidos en `~/.garmin-mcp/` (oauth1_token.json, oauth2_token.json)
+7. `GARMIN_OAUTH1_TOKEN` siembra el token OAuth1 al arrancar (sin password en el servidor)
+
+### Personal API oficial (`GARMIN_PERSONAL_API_KEY`)
+
+- `POST https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token` con `Authorization: ApiKey <key>` devuelve un JWT; caduca a las 24 h (claim `exp`), sin refresh token. Se reutiliza mientras le quede mas de 1 h.
+- Mismas rutas que connectapi, en `personal.connectapi.garmin.com`, con `Authorization: Bearer <jwt>`. Solo lectura.
+- Las rutas que llevan el display name se piden con ese segmento vacio (el usuario sale del token).
+- `GarminClient.request`: lecturas primero a la Personal API; en 403/404 usa connectapi (si hay login no oficial) y recuerda la ruta. Escrituras siempre por connectapi.
+- `withPersonalFallback`: para datos que la Personal API sirve en otra ruta (sueño, estres, SpO2, hidratacion, RHR, respiracion, minutos de intensidad, fitness age, perfil, composicion corporal). connectapi primero porque da mas detalle; la ruta oficial solo si falla.
+- Cobertura medida (2026-12): ~24 tools de lectura. No sirve training readiness/status, dispositivos, gear, records, race predictions, detalle de actividades, badges, workouts. `npm run probe` lo vuelve a medir.
 
 ---
 
@@ -141,6 +154,6 @@ Flujo basado en `python-garminconnect` (cyberjunky) via `garth`:
 - Imports locales sin extension (`.js` ni `.ts`)
 - Imports de librerias externas con su path completo (`@modelcontextprotocol/sdk/server/mcp.js`)
 - `console.error()` para logging (nunca `console.log` en servidores stdio)
-- Autenticacion via env vars `GARMIN_EMAIL` y `GARMIN_PASSWORD`
+- Autenticacion via env vars `GARMIN_PERSONAL_API_KEY` y/o `GARMIN_OAUTH1_TOKEN` (o `GARMIN_EMAIL` + `GARMIN_PASSWORD`)
 - Tokens cacheados en `~/.garmin-mcp/`
 - Retry automatico con re-auth si un request falla con 401
