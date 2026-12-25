@@ -11,7 +11,9 @@ API endpoints and authentication flow based on [`python-garminconnect`](https://
 ## Requirements
 
 - Node.js 20+
-- A Garmin Connect account (email and password)
+- A Garmin Connect account, and one or both of:
+  - a [Personal API key](https://developer.garmin.com/gc-developer-program/personal/personal-api) (official, read-only, covers about 24 of the read tools; see [Authentication](#authentication))
+  - your email and password, or an OAuth1 token derived from them (unofficial login; needed for the remaining tools and for write tools)
 
 ## Installation
 
@@ -20,6 +22,8 @@ API endpoints and authentication flow based on [`python-garminconnect`](https://
 ```bash
 claude mcp add garmin -e GARMIN_EMAIL=you@email.com -e GARMIN_PASSWORD=yourpass -- npx -y @nicolasvegam/garmin-connect-mcp
 ```
+
+Add `-e GARMIN_PERSONAL_API_KEY=yourkey` to use the official Personal API where it covers the data. With only the key, the tools it doesn't serve return an error.
 
 ### Claude Desktop
 
@@ -183,7 +187,12 @@ The server communicates over stdio using the [Model Context Protocol](https://mo
 
 ## Authentication
 
-Uses Garmin Connect credentials (email/password) via environment variables. OAuth tokens are cached in `~/.garmin-mcp/` to avoid re-authentication on each request.
+Two ways, which can be combined:
+
+- **Official Personal API** (`GARMIN_PERSONAL_API_KEY`): create a key in Garmin Connect on the web (Personal API Key page). It is shown once and expires after the 30, 90, 180 or 365 days you choose; Garmin emails about a week before. The server exchanges it for a 24 h access token on demand. It is read-only and covers about 24 of the read tools (list in [Deploy to Fly.io](#first-time-setup)).
+- **Unofficial login** (`GARMIN_OAUTH1_TOKEN`, or `GARMIN_EMAIL` + `GARMIN_PASSWORD`): the Garmin Connect mobile-app login used by `python-garminconnect`. It covers every tool, including the write tools. OAuth tokens are cached in `~/.garmin-mcp/` to avoid re-authentication on each request.
+
+With both set, reads go to the Personal API first. An endpoint it doesn't serve uses the unofficial login, and that choice is remembered. Writes always use the unofficial login. To check what your key covers, run `npm run build && npm run probe`: it asks for the key without echoing it and prints only OK/FAIL per tool.
 
 ### MFA (Multi-Factor Authentication)
 
@@ -213,6 +222,8 @@ To test locally:
 
 ```bash
 GARMIN_EMAIL=you@email.com GARMIN_PASSWORD=yourpass npm start
+# or, official API only:
+GARMIN_PERSONAL_API_KEY=yourkey npm start
 ```
 
 ## Deploy to Fly.io
