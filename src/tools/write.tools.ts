@@ -20,7 +20,7 @@ export function registerWriteTools(server: McpServer, client: GarminClient): voi
     async ({ activityId, name }) => {
       const data = await client.setActivityName(activityId, name);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -41,7 +41,7 @@ export function registerWriteTools(server: McpServer, client: GarminClient): voi
         distanceInMeters,
       });
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -55,7 +55,7 @@ export function registerWriteTools(server: McpServer, client: GarminClient): voi
     async ({ activityId }) => {
       const data = await client.deleteActivity(activityId);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data ?? 'Activity deleted', null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data ?? 'Activity deleted') }],
       };
     },
   );
@@ -69,7 +69,7 @@ export function registerWriteTools(server: McpServer, client: GarminClient): voi
     async ({ weight, unitKey, date }) => {
       const data = await client.addWeighIn(weight, unitKey ?? 'kg', date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -83,7 +83,7 @@ export function registerWriteTools(server: McpServer, client: GarminClient): voi
     async ({ valueMl, date }) => {
       const data = await client.setHydration(valueMl, date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -97,7 +97,7 @@ export function registerWriteTools(server: McpServer, client: GarminClient): voi
     async ({ systolic, diastolic, pulse, timestamp, notes }) => {
       const data = await client.setBloodPressure(systolic, diastolic, pulse, timestamp, notes);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -111,7 +111,7 @@ export function registerWriteTools(server: McpServer, client: GarminClient): voi
     async ({ gearUuid, activityId }) => {
       const data = await client.addGearToActivity(gearUuid, activityId);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data ?? 'Gear linked', null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data ?? 'Gear linked') }],
       };
     },
   );
@@ -125,7 +125,7 @@ export function registerWriteTools(server: McpServer, client: GarminClient): voi
     async ({ gearUuid, activityId }) => {
       const data = await client.removeGearFromActivity(gearUuid, activityId);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data ?? 'Gear unlinked', null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data ?? 'Gear unlinked') }],
       };
     },
   );

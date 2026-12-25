@@ -12,7 +12,7 @@ export function registerWellnessTools(server: McpServer, client: GarminClient): 
     async ({ startDate, endDate }) => {
       const data = await client.getMenstrualCalendar(startDate, endDate);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -26,7 +26,7 @@ export function registerWellnessTools(server: McpServer, client: GarminClient): 
     async ({ date }) => {
       const data = await client.getMenstrualDataForDate(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -39,7 +39,7 @@ export function registerWellnessTools(server: McpServer, client: GarminClient): 
     async () => {
       const data = await client.getPregnancySummary();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -53,7 +53,7 @@ export function registerWellnessTools(server: McpServer, client: GarminClient): 
     async ({ date }) => {
       const data = await client.getLifestyleLoggingData(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );

@@ -13,7 +13,7 @@ export function registerHealthTools(server: McpServer, client: GarminClient): vo
     async ({ date }) => {
       const data = await client.getDailySummary(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -27,7 +27,7 @@ export function registerHealthTools(server: McpServer, client: GarminClient): vo
     async ({ date }) => {
       const data = await client.getDailySummary(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -41,7 +41,7 @@ export function registerHealthTools(server: McpServer, client: GarminClient): vo
     async ({ date }) => {
       const data = await client.getStepsChart(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -56,7 +56,7 @@ export function registerHealthTools(server: McpServer, client: GarminClient): vo
     async ({ date }) => {
       const data = await client.getHeartRate(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -70,7 +70,7 @@ export function registerHealthTools(server: McpServer, client: GarminClient): vo
     async ({ date }) => {
       const data = await client.getRestingHeartRate(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -85,7 +85,7 @@ export function registerHealthTools(server: McpServer, client: GarminClient): vo
     async ({ date }) => {
       const data = await client.getStress(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -100,7 +100,7 @@ export function registerHealthTools(server: McpServer, client: GarminClient): vo
     async ({ startDate, endDate }) => {
       const data = await client.getBodyBattery(startDate, endDate ?? startDate);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -114,7 +114,7 @@ export function registerHealthTools(server: McpServer, client: GarminClient): vo
     async ({ date }) => {
       const data = await client.getBodyBatteryEvents(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -128,7 +128,7 @@ export function registerHealthTools(server: McpServer, client: GarminClient): vo
     async ({ date }) => {
       const data = await client.getRespiration(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -142,7 +142,7 @@ export function registerHealthTools(server: McpServer, client: GarminClient): vo
     async ({ date }) => {
       const data = await client.getSpO2(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -156,7 +156,7 @@ export function registerHealthTools(server: McpServer, client: GarminClient): vo
     async ({ date }) => {
       const data = await client.getIntensityMinutes(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -170,7 +170,7 @@ export function registerHealthTools(server: McpServer, client: GarminClient): vo
     async ({ date }) => {
       const data = await client.getFloors(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -184,7 +184,7 @@ export function registerHealthTools(server: McpServer, client: GarminClient): vo
     async ({ date }) => {
       const data = await client.getHydration(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -198,7 +198,7 @@ export function registerHealthTools(server: McpServer, client: GarminClient): vo
     async ({ date }) => {
       const data = await client.getDailyEvents(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );

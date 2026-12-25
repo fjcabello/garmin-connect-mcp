@@ -13,7 +13,7 @@ export function registerTrendTools(server: McpServer, client: GarminClient): voi
     async ({ startDate, endDate }) => {
       const data = await client.getDailySteps(startDate, endDate);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -28,7 +28,7 @@ export function registerTrendTools(server: McpServer, client: GarminClient): voi
     async ({ endDate, weeks }) => {
       const data = await client.getWeeklySteps(endDate, weeks ?? 52);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -43,7 +43,7 @@ export function registerTrendTools(server: McpServer, client: GarminClient): voi
     async ({ endDate, weeks }) => {
       const data = await client.getWeeklyStress(endDate, weeks ?? 52);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -57,7 +57,7 @@ export function registerTrendTools(server: McpServer, client: GarminClient): voi
     async ({ startDate, endDate }) => {
       const data = await client.getWeeklyIntensityMinutes(startDate, endDate);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );

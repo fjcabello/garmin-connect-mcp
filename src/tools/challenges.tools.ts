@@ -10,7 +10,7 @@ export function registerChallengeTools(server: McpServer, client: GarminClient):
     async () => {
       const data = await client.getAvailableBadges();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -23,7 +23,7 @@ export function registerChallengeTools(server: McpServer, client: GarminClient):
     async () => {
       const data = await client.getAdhocChallenges();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -36,7 +36,7 @@ export function registerChallengeTools(server: McpServer, client: GarminClient):
     async () => {
       const data = await client.getBadgeChallenges();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -49,7 +49,7 @@ export function registerChallengeTools(server: McpServer, client: GarminClient):
     async () => {
       const data = await client.getAvailableBadgeChallenges();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -62,7 +62,7 @@ export function registerChallengeTools(server: McpServer, client: GarminClient):
     async () => {
       const data = await client.getNonCompletedBadgeChallenges();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -75,7 +75,7 @@ export function registerChallengeTools(server: McpServer, client: GarminClient):
     async () => {
       const data = await client.getInProgressVirtualChallenges();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );

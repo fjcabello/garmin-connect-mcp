@@ -83,6 +83,7 @@ export const getActivitySchema = z.object({
 export type GetActivityDetailsDto = {
   activityId: number;
   format?: 'named' | 'raw';
+  includePolyline?: boolean;
 };
 
 export const getActivityDetailsSchema = z.object({
@@ -94,6 +95,11 @@ export const getActivityDetailsSchema = z.object({
     .describe(
       'named (default): one array per metric keyed by metric name, e.g. series.directDepth. raw: Garmin response with positional metricDescriptors',
     ),
+  includePolyline: z
+    .boolean()
+    .default(false)
+    .optional()
+    .describe('named format only: also return the GPS track (geoPolyline), which is often most of the response'),
 });
 
 export type GetProgressSummaryDto = {
