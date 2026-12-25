@@ -53,7 +53,7 @@ describe('PersonalApiAuth', () => {
 
   it('exchanges the key once and reuses the token', async () => {
     mockedAxios.post.mockResolvedValue({ data: makeJwt(inOneDay()) });
-    mockedAxios.mockResolvedValue({ data: { displayName: 'paco', profileId: 7 } });
+    mockedAxios.mockResolvedValue({ data: {} });
 
     const auth = new PersonalApiAuth('key123');
     await auth.request('/a');
@@ -62,7 +62,6 @@ describe('PersonalApiAuth', () => {
     expect(mockedAxios.post).toHaveBeenCalledTimes(1);
     expect(mockedAxios.post.mock.calls[0]![2].headers.Authorization).toBe('ApiKey key123');
     expect(mockedAxios.mock.calls.at(-1)![0].url).toBe('https://personal.connectapi.garmin.com/b');
-    expect(auth.displayName).toBe('paco');
   });
 
   it('requests a new token when the cached one has under an hour left', async () => {
@@ -79,7 +78,7 @@ describe('PersonalApiAuth', () => {
 
   it('raises PersonalApiUnavailableError on 404', async () => {
     mockedAxios.post.mockResolvedValue({ data: makeJwt(inOneDay()) });
-    mockedAxios.mockResolvedValueOnce({ data: {} }).mockRejectedValueOnce(httpError(404));
+    mockedAxios.mockRejectedValueOnce(httpError(404));
 
     const auth = new PersonalApiAuth('k');
     await expect(auth.request('/missing?x=1')).rejects.toBeInstanceOf(PersonalApiUnavailableError);
@@ -122,5 +121,14 @@ describe('GarminClient routing', () => {
 
     await expect(req('/x')).rejects.toThrow(/does not serve \/x/);
     await expect(req('/w', { method: 'POST' })).rejects.toThrow(/read-only/);
+  });
+
+  it('drops the display name from paths sent to the Personal API', async () => {
+    vi.spyOn(GarminAuth.prototype, 'displayName', 'get').mockReturnValue('uuid-1');
+    const personal = vi.spyOn(PersonalApiAuth.prototype, 'request').mockResolvedValue({ ok: 1 });
+
+    const client = new GarminClient('', '', { personalApiKey: 'k' });
+    await client.getHeartRate('2026-12-24');
+    expect(personal.mock.calls[0]![0]).toBe('/wellness-service/wellness/dailyHeartRate/?date=2026-12-24');
   });
 });

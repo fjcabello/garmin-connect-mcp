@@ -19,6 +19,13 @@ import {
   WEEKLY_STEPS_ENDPOINT,
   WEEKLY_STRESS_ENDPOINT,
   WEEKLY_INTENSITY_MINUTES_ENDPOINT,
+  PERSONAL_SLEEP_DAILY_ENDPOINT,
+  PERSONAL_STRESS_DAILY_ENDPOINT,
+  PERSONAL_HYDRATION_DAILY_ENDPOINT,
+  PERSONAL_DAILY_SUMMARIES_ENDPOINT,
+  PERSONAL_SPO2_ENDPOINT,
+  PERSONAL_FITNESS_AGE_ENDPOINT,
+  PERSONAL_USER_SETTINGS_ENDPOINT,
   BODY_COMPOSITION_ENDPOINT,
   WEIGHT_DAY_VIEW_ENDPOINT,
   WEIGH_INS_RANGE_ENDPOINT,
@@ -144,8 +151,10 @@ export class GarminClient {
     const path = endpoint.split('?')[0]!;
 
     if (this.personal && isRead && !this.personalUnsupported.has(path)) {
+      // The Personal API takes these paths without the display name (it uses the token's user).
+      const personalEndpoint = this.displayName ? endpoint.replace(`/${this.displayName}`, '/') : endpoint;
       try {
-        return await this.personal.request<T>(endpoint, options);
+        return await this.personal.request<T>(personalEndpoint, options);
       } catch (error) {
         if (!(error instanceof PersonalApiUnavailableError) || !this.auth) throw error;
         this.personalUnsupported.add(path);
@@ -163,12 +172,28 @@ export class GarminClient {
     return this.auth.request<T>(endpoint, options);
   }
 
+  // For data the Personal API serves under a different path: if the usual endpoint fails
+  // (no connectapi login, or it stopped working), try the Personal API's own endpoint.
+  // Its response has a different shape. If that fails too, the original error is kept.
+  private async withPersonalFallback<T>(call: () => Promise<T>, personalPath: string): Promise<T> {
+    try {
+      return await call();
+    } catch (error) {
+      if (!this.personal) throw error;
+      try {
+        return await this.personal.request<T>(personalPath);
+      } catch {
+        throw error;
+      }
+    }
+  }
+
   private get displayName(): string {
-    return this.auth?.displayName || this.personal?.displayName || '';
+    return this.auth?.displayName ?? '';
   }
 
   private get userProfilePk(): number {
-    return this.auth?.userProfilePk || this.personal?.userProfilePk || 0;
+    return this.auth?.userProfilePk ?? 0;
   }
 
   private chunkDateRange(startDate: string, endDate: string, maxDays: number): { start: string; end: string }[] {
@@ -370,14 +395,21 @@ export class GarminClient {
 
   async getRestingHeartRate(date?: string): Promise<unknown> {
     const resolvedDate = date ?? todayString();
-    return this.request(
-      `${RHR_ENDPOINT}/${this.displayName}?fromDate=${resolvedDate}&untilDate=${resolvedDate}&metricId=${RHR_METRIC_ID}`,
+    return this.withPersonalFallback(
+      () =>
+        this.request(
+          `${RHR_ENDPOINT}/${this.displayName}?fromDate=${resolvedDate}&untilDate=${resolvedDate}&metricId=${RHR_METRIC_ID}`,
+        ),
+      `${PERSONAL_DAILY_SUMMARIES_ENDPOINT}?startDate=${resolvedDate}&endDate=${resolvedDate}`,
     );
   }
 
   async getStress(date?: string): Promise<unknown> {
     const resolvedDate = date ?? todayString();
-    return this.request(`${DAILY_STRESS_ENDPOINT}/${resolvedDate}`);
+    return this.withPersonalFallback(
+      () => this.request(`${DAILY_STRESS_ENDPOINT}/${resolvedDate}`),
+      `${PERSONAL_STRESS_DAILY_ENDPOINT}/${resolvedDate}/${resolvedDate}`,
+    );
   }
 
   async getBodyBattery(startDate: string, endDate: string): Promise<unknown> {
@@ -391,17 +423,26 @@ export class GarminClient {
 
   async getRespiration(date?: string): Promise<unknown> {
     const resolvedDate = date ?? todayString();
-    return this.request(`${DAILY_RESPIRATION_ENDPOINT}/${resolvedDate}`);
+    return this.withPersonalFallback(
+      () => this.request(`${DAILY_RESPIRATION_ENDPOINT}/${resolvedDate}`),
+      `${PERSONAL_DAILY_SUMMARIES_ENDPOINT}?startDate=${resolvedDate}&endDate=${resolvedDate}`,
+    );
   }
 
   async getSpO2(date?: string): Promise<unknown> {
     const resolvedDate = date ?? todayString();
-    return this.request(`${DAILY_SPO2_ENDPOINT}/${resolvedDate}`);
+    return this.withPersonalFallback(
+      () => this.request(`${DAILY_SPO2_ENDPOINT}/${resolvedDate}`),
+      `${PERSONAL_SPO2_ENDPOINT}/${resolvedDate}`,
+    );
   }
 
   async getIntensityMinutes(date?: string): Promise<unknown> {
     const resolvedDate = date ?? todayString();
-    return this.request(`${DAILY_INTENSITY_MINUTES_ENDPOINT}/${resolvedDate}`);
+    return this.withPersonalFallback(
+      () => this.request(`${DAILY_INTENSITY_MINUTES_ENDPOINT}/${resolvedDate}`),
+      `${PERSONAL_DAILY_SUMMARIES_ENDPOINT}?startDate=${resolvedDate}&endDate=${resolvedDate}`,
+    );
   }
 
   async getFloors(date?: string): Promise<unknown> {
@@ -411,7 +452,10 @@ export class GarminClient {
 
   async getHydration(date?: string): Promise<unknown> {
     const resolvedDate = date ?? todayString();
-    return this.request(`${HYDRATION_ENDPOINT}/${resolvedDate}`);
+    return this.withPersonalFallback(
+      () => this.request(`${HYDRATION_ENDPOINT}/${resolvedDate}`),
+      `${PERSONAL_HYDRATION_DAILY_ENDPOINT}/${resolvedDate}/${resolvedDate}`,
+    );
   }
 
   async getDailyEvents(date?: string): Promise<unknown> {
@@ -452,18 +496,28 @@ export class GarminClient {
 
   async getSleepData(date?: string): Promise<unknown> {
     const resolvedDate = date ?? todayString();
-    return this.request(
-      `${SLEEP_DAILY_ENDPOINT}/${this.displayName}?date=${resolvedDate}&nonSleepBufferMinutes=${SLEEP_NON_SLEEP_BUFFER_MINUTES}`,
+    return this.withPersonalFallback(
+      () =>
+        this.request(
+          `${SLEEP_DAILY_ENDPOINT}/${this.displayName}?date=${resolvedDate}&nonSleepBufferMinutes=${SLEEP_NON_SLEEP_BUFFER_MINUTES}`,
+        ),
+      `${PERSONAL_SLEEP_DAILY_ENDPOINT}?date=${resolvedDate}`,
     );
   }
 
   async getSleepDataRaw(date?: string): Promise<unknown> {
     const resolvedDate = date ?? todayString();
-    return this.request(`${SLEEP_DAILY_ENDPOINT}/${this.displayName}?date=${resolvedDate}`);
+    return this.withPersonalFallback(
+      () => this.request(`${SLEEP_DAILY_ENDPOINT}/${this.displayName}?date=${resolvedDate}`),
+      `${PERSONAL_SLEEP_DAILY_ENDPOINT}?date=${resolvedDate}`,
+    );
   }
 
   async getBodyComposition(startDate: string, endDate: string): Promise<unknown> {
-    return this.request(`${BODY_COMPOSITION_ENDPOINT}?startDate=${startDate}&endDate=${endDate}`);
+    return this.withPersonalFallback(
+      () => this.request(`${BODY_COMPOSITION_ENDPOINT}?startDate=${startDate}&endDate=${endDate}`),
+      `${WEIGH_INS_RANGE_ENDPOINT}/${startDate}/${endDate}?includeAll=true`,
+    );
   }
 
   async getDailyWeighIns(date?: string): Promise<unknown> {
@@ -528,7 +582,10 @@ export class GarminClient {
 
   async getFitnessAge(date?: string): Promise<unknown> {
     const resolvedDate = date ?? todayString();
-    return this.request(`${FITNESS_AGE_ENDPOINT}/${resolvedDate}`);
+    return this.withPersonalFallback(
+      () => this.request(`${FITNESS_AGE_ENDPOINT}/${resolvedDate}`),
+      `${PERSONAL_FITNESS_AGE_ENDPOINT}/${resolvedDate}`,
+    );
   }
 
   async getPersonalRecords(): Promise<unknown> {
@@ -549,11 +606,17 @@ export class GarminClient {
   }
 
   async getUserProfile(): Promise<unknown> {
-    return this.request(USER_PROFILE_ENDPOINT);
+    return this.withPersonalFallback(
+      () => this.request(USER_PROFILE_ENDPOINT),
+      PERSONAL_USER_SETTINGS_ENDPOINT,
+    );
   }
 
   async getUserSettings(): Promise<unknown> {
-    return this.request(USER_SETTINGS_ENDPOINT);
+    return this.withPersonalFallback(
+      () => this.request(USER_SETTINGS_ENDPOINT),
+      PERSONAL_USER_SETTINGS_ENDPOINT,
+    );
   }
 
   async getDevices(): Promise<unknown> {

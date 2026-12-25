@@ -3,7 +3,6 @@ import type { RequestOptions } from './garmin-auth';
 
 export const PERSONAL_API_BASE = 'https://personal.connectapi.garmin.com';
 const TOKEN_URL = `${PERSONAL_API_BASE}/personalapitoken-service/personal-api/personal-api-key/token`;
-const PROFILE_PATH = '/userprofile-service/socialProfile';
 
 const MAX_REQUEST_RETRIES = 3;
 const REQUEST_TIMEOUT_MS = 30000;
@@ -54,25 +53,12 @@ export function parseTokenResponse(data: unknown): string {
 export class PersonalApiAuth {
   private token: AccessToken | null = null;
   private tokenRequest: Promise<AccessToken> | null = null;
-  private profile: { displayName: string; profileId: number } | null = null;
-  private profileTried = false;
 
   constructor(private readonly apiKey: string) {}
 
-  get displayName(): string {
-    return this.profile?.displayName ?? '';
-  }
-
-  get userProfilePk(): number {
-    return this.profile?.profileId ?? 0;
-  }
-
+  // The Personal API identifies the user by the token: paths that carry a display name
+  // in connectapi are served here with that segment left empty.
   async request<T>(endpoint: string, options?: RequestOptions): Promise<T> {
-    await this.ensureProfile();
-    return this.send<T>(endpoint, options);
-  }
-
-  private async send<T>(endpoint: string, options?: RequestOptions): Promise<T> {
     const url = endpoint.startsWith('http') ? endpoint : `${PERSONAL_API_BASE}${endpoint}`;
     let token = await this.getToken();
 
@@ -138,20 +124,6 @@ export class PersonalApiAuth {
         );
       }
       throw error;
-    }
-  }
-
-  // Some endpoints take the display name in the path; fetch it once, best effort.
-  private async ensureProfile(): Promise<void> {
-    if (this.profileTried) return;
-    this.profileTried = true;
-    try {
-      const data = await this.send<Record<string, unknown>>(PROFILE_PATH);
-      const displayName = data.displayName as string | undefined;
-      const profileId = (data.profileId ?? data.userProfileNumber) as number | undefined;
-      if (displayName) this.profile = { displayName, profileId: profileId ?? 0 };
-    } catch (error) {
-      console.error('Personal API: could not read the profile:', error instanceof Error ? error.message : error);
     }
   }
 }
