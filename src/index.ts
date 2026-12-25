@@ -23,12 +23,14 @@ import {
 const GARMIN_EMAIL = process.env.GARMIN_EMAIL ?? '';
 const GARMIN_PASSWORD = process.env.GARMIN_PASSWORD ?? '';
 const GARMIN_OAUTH1_TOKEN = process.env.GARMIN_OAUTH1_TOKEN;
+const GARMIN_PERSONAL_API_KEY = process.env.GARMIN_PERSONAL_API_KEY;
+const hasLegacyAuth = Boolean(GARMIN_OAUTH1_TOKEN || (GARMIN_EMAIL && GARMIN_PASSWORD));
 
-if (!GARMIN_OAUTH1_TOKEN && (!GARMIN_EMAIL || !GARMIN_PASSWORD)) {
+if (!GARMIN_PERSONAL_API_KEY && !hasLegacyAuth) {
   console.error(
-    'Error: set GARMIN_OAUTH1_TOKEN, or GARMIN_EMAIL and GARMIN_PASSWORD.\n' +
+    'Error: set GARMIN_PERSONAL_API_KEY, GARMIN_OAUTH1_TOKEN, or GARMIN_EMAIL and GARMIN_PASSWORD.\n' +
       'Set them when adding this MCP server:\n' +
-      '  claude mcp add garmin -e GARMIN_EMAIL=you@email.com -e GARMIN_PASSWORD=yourpass -- npx -y @nicolasvegam/garmin-connect-mcp',
+      '  claude mcp add garmin -e GARMIN_PERSONAL_API_KEY=yourkey -- npx -y @nicolasvegam/garmin-connect-mcp',
   );
   process.exit(1);
 }
@@ -36,7 +38,10 @@ if (!GARMIN_OAUTH1_TOKEN && (!GARMIN_EMAIL || !GARMIN_PASSWORD)) {
 if (GARMIN_OAUTH1_TOKEN) seedOAuth1Token(GARMIN_OAUTH1_TOKEN);
 
 // GarminClient is shared across requests; it caches auth tokens internally
-const client = new GarminClient(GARMIN_EMAIL, GARMIN_PASSWORD);
+const client = new GarminClient(GARMIN_EMAIL, GARMIN_PASSWORD, {
+  personalApiKey: GARMIN_PERSONAL_API_KEY,
+  legacyAuth: hasLegacyAuth,
+});
 
 function createRequestServer(): McpServer {
   const s = new McpServer({ name: 'garmin-connect-mcp', version: '1.0.0' });

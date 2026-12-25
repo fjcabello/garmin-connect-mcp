@@ -116,3 +116,13 @@ export const UPLOAD_ENDPOINT = '/upload-service/upload';
 export const DAILY_STEPS_MAX_RANGE_DAYS = 28;
 export const BIOMETRIC_STATS_ENDPOINT = '/biometric-service/stats';
 export const DEFAULT_GEAR_ACTIVITIES_LIMIT = 20;
+
+// Official Personal API equivalents for endpoints it doesn't serve under the connectapi path.
+// Different response shapes; used only when the connectapi endpoint fails.
+export const PERSONAL_SLEEP_DAILY_ENDPOINT = '/sleep-service/sleep/dailySleep';
+export const PERSONAL_STRESS_DAILY_ENDPOINT = '/usersummary-service/stats/stress/daily';
+export const PERSONAL_HYDRATION_DAILY_ENDPOINT = '/usersummary-service/stats/hydration/daily';
+export const PERSONAL_DAILY_SUMMARIES_ENDPOINT = '/usersummary-service/v2/dailysummaries';
+export const PERSONAL_SPO2_ENDPOINT = '/wellness-service/wellness/daily/spo2acclimation';
+export const PERSONAL_FITNESS_AGE_ENDPOINT = '/fitnessage-service/fitnessage/v2';
+export const PERSONAL_USER_SETTINGS_ENDPOINT = '/userprofile-service/userprofile/settings';

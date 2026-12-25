@@ -15,6 +15,7 @@
     "dev": "tsup --watch",
     "start": "node build/index.js",
     "setup": "node build/setup.js",
+    "probe": "node build/probe-personal-api.js",
     "prepublishOnly": "tsup"
   },
   "keywords": [
