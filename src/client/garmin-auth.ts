@@ -87,6 +87,19 @@ export function seedOAuth1Token(json: string): void {
   );
 }
 
+/**
+ * A loggable description of an error. Axios errors carry the request config,
+ * whose URL holds the OAuth token and signature during the token exchange, so
+ * only the status and code are kept.
+ */
+export function describeError(error: unknown): string {
+  if (axios.isAxiosError(error)) {
+    const status = error.response?.status;
+    return status ? `HTTP ${status}` : `network error${error.code ? ` (${error.code})` : ''}`;
+  }
+  return error instanceof Error ? error.message : String(error);
+}
+
 export class GarminAuth {
   private email: string;
   private password: string;
@@ -184,7 +197,7 @@ export class GarminAuth {
         this.isAuthenticated = true;
         return;
       } catch (error) {
-        console.error('OAuth1 exchange failed, will re-login:', error instanceof Error ? error.message : error);
+        console.error('OAuth1 exchange failed, will re-login:', describeError(error));
       }
     }
 
@@ -203,7 +216,7 @@ export class GarminAuth {
         this.isAuthenticated = true;
         return;
       } catch (error) {
-        console.error('OAuth2 refresh failed, will re-login:', error);
+        console.error('OAuth2 refresh failed, will re-login:', describeError(error));
       }
     }
 
