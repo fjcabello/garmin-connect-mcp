@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import { GarminClient, seedOAuth1Token } from './client';
+import { GarminClient, describeError, seedOAuth1Token } from './client';
 import {
   registerActivityTools,
   registerDiveTools,
@@ -103,6 +103,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error) => {
-  console.error('Fatal error starting server:', error);
+  console.error('Fatal error starting server:', describeError(error));
   process.exit(1);
 });
