@@ -18,7 +18,7 @@ export function registerPerformanceTools(server: McpServer, client: GarminClient
     async ({ date }) => {
       const data = await client.getVO2Max(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -33,7 +33,7 @@ export function registerPerformanceTools(server: McpServer, client: GarminClient
     async ({ date }) => {
       const data = await client.getTrainingReadiness(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -48,7 +48,7 @@ export function registerPerformanceTools(server: McpServer, client: GarminClient
     async ({ date }) => {
       const data = await client.getTrainingStatus(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -63,7 +63,7 @@ export function registerPerformanceTools(server: McpServer, client: GarminClient
     async ({ date }) => {
       const data = await client.getHRV(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -78,7 +78,7 @@ export function registerPerformanceTools(server: McpServer, client: GarminClient
     async ({ startDate, endDate, aggregation }) => {
       const data = await client.getEnduranceScore(startDate, endDate, aggregation);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -93,7 +93,7 @@ export function registerPerformanceTools(server: McpServer, client: GarminClient
     async ({ startDate, endDate, aggregation }) => {
       const data = await client.getHillScore(startDate, endDate, aggregation);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -108,7 +108,7 @@ export function registerPerformanceTools(server: McpServer, client: GarminClient
     async ({ startDate, endDate, type }) => {
       const data = await client.getRacePredictions(startDate, endDate, type ?? 'daily');
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -122,7 +122,7 @@ export function registerPerformanceTools(server: McpServer, client: GarminClient
     async ({ date }) => {
       const data = await client.getFitnessAge(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -135,7 +135,7 @@ export function registerPerformanceTools(server: McpServer, client: GarminClient
     async () => {
       const data = await client.getPersonalRecords();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -150,7 +150,7 @@ export function registerPerformanceTools(server: McpServer, client: GarminClient
     async ({ startDate, endDate, aggregation }) => {
       const data = await client.getLactateThreshold(startDate, endDate, aggregation ?? 'daily');
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -163,7 +163,7 @@ export function registerPerformanceTools(server: McpServer, client: GarminClient
     async () => {
       const data = await client.getCyclingFTP();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );

@@ -13,7 +13,7 @@ export function registerBodyTools(server: McpServer, client: GarminClient): void
     async ({ startDate, endDate }) => {
       const data = await client.getBodyComposition(startDate, endDate);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -26,7 +26,7 @@ export function registerBodyTools(server: McpServer, client: GarminClient): void
     async () => {
       const data = await client.getDailyWeighIns();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -40,7 +40,7 @@ export function registerBodyTools(server: McpServer, client: GarminClient): void
     async ({ date }) => {
       const data = await client.getDailyWeighIns(date);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -54,7 +54,7 @@ export function registerBodyTools(server: McpServer, client: GarminClient): void
     async ({ startDate, endDate }) => {
       const data = await client.getWeighIns(startDate, endDate);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -68,7 +68,7 @@ export function registerBodyTools(server: McpServer, client: GarminClient): void
     async ({ startDate, endDate }) => {
       const data = await client.getBloodPressure(startDate, endDate);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );

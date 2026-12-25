@@ -17,7 +17,7 @@ export function registerProfileTools(server: McpServer, client: GarminClient): v
     async () => {
       const data = await client.getUserProfile();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -31,7 +31,7 @@ export function registerProfileTools(server: McpServer, client: GarminClient): v
     async () => {
       const data = await client.getUserSettings();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -44,7 +44,7 @@ export function registerProfileTools(server: McpServer, client: GarminClient): v
     async () => {
       const data = await client.getDevices();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -58,7 +58,7 @@ export function registerProfileTools(server: McpServer, client: GarminClient): v
     async ({ deviceId }) => {
       const data = await client.getDeviceSettings(deviceId);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -71,7 +71,7 @@ export function registerProfileTools(server: McpServer, client: GarminClient): v
     async () => {
       const data = await client.getDeviceLastUsed();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -84,7 +84,7 @@ export function registerProfileTools(server: McpServer, client: GarminClient): v
     async () => {
       const data = await client.getPrimaryTrainingDevice();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -98,7 +98,7 @@ export function registerProfileTools(server: McpServer, client: GarminClient): v
     async ({ deviceId, startDate, endDate }) => {
       const data = await client.getDeviceSolarData(deviceId, startDate, endDate);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -111,7 +111,7 @@ export function registerProfileTools(server: McpServer, client: GarminClient): v
     async () => {
       const data = await client.getGear();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -125,7 +125,7 @@ export function registerProfileTools(server: McpServer, client: GarminClient): v
     async ({ gearUuid }) => {
       const data = await client.getGearStats(gearUuid);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -138,7 +138,7 @@ export function registerProfileTools(server: McpServer, client: GarminClient): v
     async () => {
       const data = await client.getGoals();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -151,7 +151,7 @@ export function registerProfileTools(server: McpServer, client: GarminClient): v
     async () => {
       const data = await client.getEarnedBadges();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -164,7 +164,7 @@ export function registerProfileTools(server: McpServer, client: GarminClient): v
     async () => {
       const data = await client.getWorkouts();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -178,7 +178,7 @@ export function registerProfileTools(server: McpServer, client: GarminClient): v
     async ({ workoutId }) => {
       const data = await client.getWorkout(workoutId);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -192,7 +192,7 @@ export function registerProfileTools(server: McpServer, client: GarminClient): v
     async ({ gearUuid, start, limit }) => {
       const data = await client.getGearActivities(gearUuid, start ?? 0, limit ?? 20);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -205,7 +205,7 @@ export function registerProfileTools(server: McpServer, client: GarminClient): v
     async () => {
       const data = await client.getGearDefaults();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );

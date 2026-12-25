@@ -45,8 +45,8 @@ const ACTIVITY_SUMMARY_NOTE =
   'detail=full returns raw Garmin objects where maxDepth/avgDepth are centimetres (2200 = 22.0 m), duration/bottomTime are seconds and surfaceInterval is milliseconds. ' +
   DIVE_NUMBER_NOTE;
 
-function toText(data: unknown, pretty = true): { content: { type: 'text'; text: string }[] } {
-  return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, pretty ? 2 : undefined) }] };
+function toText(data: unknown): { content: { type: 'text'; text: string }[] } {
+  return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
 }
 
 async function diveLogNumbersFor(client: GarminClient, activities: RawActivity[]): Promise<DiveLogNumbers> {
@@ -91,7 +91,6 @@ export function registerActivityTools(server: McpServer, client: GarminClient): 
           units: level === 'full' ? ACTIVITY_FULL_UNITS : ACTIVITY_SUMMARY_UNITS,
           activities: await formatActivities(client, activities, logNumbers, level),
         },
-        false,
       );
     },
   );
@@ -117,7 +116,6 @@ export function registerActivityTools(server: McpServer, client: GarminClient): 
           units: level === 'full' ? ACTIVITY_FULL_UNITS : ACTIVITY_SUMMARY_UNITS,
           activities: await formatActivities(client, page.activities, logNumbers, level),
         },
-        false,
       );
     },
   );
@@ -130,7 +128,7 @@ export function registerActivityTools(server: McpServer, client: GarminClient): 
     async () => {
       const data = await client.getLastActivity();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -143,7 +141,7 @@ export function registerActivityTools(server: McpServer, client: GarminClient): 
     async () => {
       const data = await client.countActivities();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -171,13 +169,16 @@ export function registerActivityTools(server: McpServer, client: GarminClient): 
         'Default format=named returns {units, series, emptySeries}: series maps each metric name to an array with one value per sample, ' +
         'e.g. series.directDepth (metres, for dives), series.sumDuration (seconds from start), series.directTimestamp (epoch ms, GMT), series.directHeartRate (bpm). ' +
         'units gives the unit of each series; emptySeries lists metrics with no data. Values are rounded to 3 decimals. ' +
+        'The GPS track (geoPolyline) is left out unless includePolyline=true; per-sample coordinates are in series.directLatitude/directLongitude. ' +
         'format=raw returns the Garmin response, whose metricDescriptors order changes between activities.',
       inputSchema: getActivityDetailsSchema.shape,
     },
-    async ({ activityId, format }) => {
+    async ({ activityId, format, includePolyline }) => {
       const data = await client.getActivityDetails(activityId);
       if (format === 'raw') return toText(data);
-      return toText(nameActivityDetailSeries(data as Parameters<typeof nameActivityDetailSeries>[0]), false);
+      const named = nameActivityDetailSeries(data as Parameters<typeof nameActivityDetailSeries>[0]);
+      if (!includePolyline) delete named.geoPolyline;
+      return toText(named);
     },
   );
 
@@ -190,7 +191,7 @@ export function registerActivityTools(server: McpServer, client: GarminClient): 
     async ({ activityId }) => {
       const data = await client.getActivitySplits(activityId);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -205,7 +206,7 @@ export function registerActivityTools(server: McpServer, client: GarminClient): 
     async ({ activityId }) => {
       const data = await client.getActivityWeather(activityId);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -219,7 +220,7 @@ export function registerActivityTools(server: McpServer, client: GarminClient): 
     async ({ activityId }) => {
       const data = await client.getActivityHrZones(activityId);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -234,7 +235,7 @@ export function registerActivityTools(server: McpServer, client: GarminClient): 
     async ({ activityId }) => {
       const data = await client.getActivityExerciseSets(activityId);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -247,7 +248,7 @@ export function registerActivityTools(server: McpServer, client: GarminClient): 
     async () => {
       const data = await client.getActivityTypes();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -261,7 +262,7 @@ export function registerActivityTools(server: McpServer, client: GarminClient): 
     async ({ activityId }) => {
       const data = await client.getActivityGear(activityId);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -275,7 +276,7 @@ export function registerActivityTools(server: McpServer, client: GarminClient): 
     async ({ activityId }) => {
       const data = await client.getActivityTypedSplits(activityId);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -289,7 +290,7 @@ export function registerActivityTools(server: McpServer, client: GarminClient): 
     async ({ activityId }) => {
       const data = await client.getActivitySplitSummaries(activityId);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -303,7 +304,7 @@ export function registerActivityTools(server: McpServer, client: GarminClient): 
     async ({ activityId }) => {
       const data = await client.getActivityPowerInTimezones(activityId);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -318,7 +319,7 @@ export function registerActivityTools(server: McpServer, client: GarminClient): 
     async ({ startDate, endDate, metric }) => {
       const data = await client.getProgressSummary(startDate, endDate, metric ?? 'distance');
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );

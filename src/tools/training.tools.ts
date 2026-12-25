@@ -11,7 +11,7 @@ export function registerTrainingTools(server: McpServer, client: GarminClient): 
     async () => {
       const data = await client.getTrainingPlans();
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -25,7 +25,7 @@ export function registerTrainingTools(server: McpServer, client: GarminClient): 
     async ({ planId }) => {
       const data = await client.getTrainingPlan(planId);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -39,7 +39,7 @@ export function registerTrainingTools(server: McpServer, client: GarminClient): 
     async ({ planId }) => {
       const data = await client.getAdaptiveTrainingPlan(planId);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
@@ -53,7 +53,7 @@ export function registerTrainingTools(server: McpServer, client: GarminClient): 
     async ({ workoutId }) => {
       const data = await client.getScheduledWorkout(workoutId);
       return {
-        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: 'text' as const, text: JSON.stringify(data) }],
       };
     },
   );
