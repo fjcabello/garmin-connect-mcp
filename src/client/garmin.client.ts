@@ -1,4 +1,5 @@
 import { GarminAuth, type RequestOptions } from './garmin-auth';
+import { PersonalApiAuth, PersonalApiUnavailableError } from './personal-api-auth';
 import {
   USER_SUMMARY_ENDPOINT,
   HEART_RATE_ENDPOINT,
@@ -116,27 +117,58 @@ function todayString(): string {
 }
 
 export class GarminClient {
-  private auth: GarminAuth;
+  private auth: GarminAuth | null;
+  private personal: PersonalApiAuth | null;
+  private personalUnsupported = new Set<string>();
   private diveLogCache: { fetchedAt: number; numbers: DiveLogNumbers } | null = null;
   private diveHrExtrasCache = new BoundedCache<number, DiveHrExtras>(DIVE_HR_CACHE_MAX_ENTRIES);
   private divePhasesCache = new BoundedCache<number, { maxDepthM: number | null; phases: DivePhases }>(
     DIVE_HR_CACHE_MAX_ENTRIES,
   );
 
-  constructor(email: string, password: string, promptMfa?: () => Promise<string>) {
-    this.auth = new GarminAuth(email, password, promptMfa);
+  constructor(
+    email: string,
+    password: string,
+    options: { promptMfa?: () => Promise<string>; personalApiKey?: string; legacyAuth?: boolean } = {},
+  ) {
+    const { promptMfa, personalApiKey, legacyAuth = true } = options;
+    this.personal = personalApiKey ? new PersonalApiAuth(personalApiKey) : null;
+    this.auth = legacyAuth ? new GarminAuth(email, password, promptMfa) : null;
   }
 
-  private request<T>(endpoint: string, options?: RequestOptions): Promise<T> {
+  // Reads go to the official Personal API when a key is configured. An endpoint it
+  // doesn't serve falls back to the unofficial connectapi login (if configured) and is
+  // remembered, so later calls skip straight to it. Writes always use connectapi.
+  private async request<T>(endpoint: string, options?: RequestOptions): Promise<T> {
+    const isRead = (options?.method ?? 'GET').toUpperCase() === 'GET';
+    const path = endpoint.split('?')[0]!;
+
+    if (this.personal && isRead && !this.personalUnsupported.has(path)) {
+      try {
+        return await this.personal.request<T>(endpoint, options);
+      } catch (error) {
+        if (!(error instanceof PersonalApiUnavailableError) || !this.auth) throw error;
+        this.personalUnsupported.add(path);
+        console.error(`${error.message}; using connectapi for it`);
+      }
+    }
+
+    if (!this.auth) {
+      throw new Error(
+        isRead
+          ? `Garmin Personal API does not serve ${path}`
+          : 'Write tools need GARMIN_OAUTH1_TOKEN (the Personal API is read-only)',
+      );
+    }
     return this.auth.request<T>(endpoint, options);
   }
 
   private get displayName(): string {
-    return this.auth.displayName;
+    return this.auth?.displayName || this.personal?.displayName || '';
   }
 
   private get userProfilePk(): number {
-    return this.auth.userProfilePk;
+    return this.auth?.userProfilePk || this.personal?.userProfilePk || 0;
   }
 
   private chunkDateRange(startDate: string, endDate: string, maxDays: number): { start: string; end: string }[] {

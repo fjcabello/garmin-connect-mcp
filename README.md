@@ -236,6 +236,8 @@ fly deploy --app <your-app-name>
 
 - `API_KEY`: shared secret validated by `proxy.cjs` on every request (`?api_key=...`). Give this same value to whatever client/proxy connects to this server.
 - `GARMIN_EMAIL` / `GARMIN_PASSWORD`: Garmin Connect credentials used by the MCP server itself.
+- `GARMIN_PERSONAL_API_KEY` (recommended): a key from Garmin's official [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api), created in Garmin Connect on the web. It is exchanged for a 24 h access token on demand, needs no password, and is read-only. Endpoints the Personal API doesn't serve fall back to the unofficial login (`GARMIN_OAUTH1_TOKEN` or email/password) when one is configured, and fail with a clear message otherwise; write tools always need the unofficial login. Run `npm run build && npm run probe` to see which tools work with the key alone (it asks for the key without echoing it and prints only OK/FAIL per tool). Keys expire after the 30–365 days you choose; Garmin emails a week before.
+  `fly secrets set GARMIN_PERSONAL_API_KEY=...`
 - `GARMIN_OAUTH1_TOKEN` (recommended instead of the password): contents of `~/.garmin-mcp/oauth1_token.json` after running `npm run setup` once locally. The OAuth1 token is long-lived and OAuth2 tokens are derived from it, so the server never needs your password and doesn't log in again on every restart. With it set, `GARMIN_EMAIL`/`GARMIN_PASSWORD` can be removed; if Garmin later rejects the token, re-run `npm run setup` and update the secret:
   `fly secrets set GARMIN_OAUTH1_TOKEN="$(cat ~/.garmin-mcp/oauth1_token.json)"`
 - `GARMIN_ENABLE_WRITE_TOOLS` (optional): set to `true` to expose the write/delete tools.
